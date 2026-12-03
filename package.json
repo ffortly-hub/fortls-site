@@ -1,0 +1,16 @@
+{
+  "name": "fortls-site",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Free browser-based tools and curated resources for Fortran developers and the fortls ecosystem.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Static site ready')\"",
+    "lint": "node --check server.js && node --check assets/js/site.js && node --check assets/js/tools.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

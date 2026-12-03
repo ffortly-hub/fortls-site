@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modern Fortran modules: visibility, interfaces, and submodules — FORTLS</title><meta name="description" content="How to structure modern Fortran modules with private-by-default visibility, only-lists, derived types, and submodules to cut recompile times."><meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://fortls.com/blog/modern-fortran-modules">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website"><meta property="og:site_name" content="FORTLS"><meta property="og:title" content="Modern Fortran modules: visibility, interfaces, and submodules — FORTLS"><meta property="og:description" content="How to structure modern Fortran modules with private-by-default visibility, only-lists, derived types, and submodules to cut recompile times."><meta property="og:url" content="https://fortls.com/blog/modern-fortran-modules"><meta property="og:image" content="https://fortls.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Modern Fortran modules: visibility, interfaces, and submodules — FORTLS"><meta name="twitter:description" content="How to structure modern Fortran modules with private-by-default visibility, only-lists, derived types, and submodules to cut recompile times."><meta name="twitter:image" content="https://fortls.com/og-image.png">
+<link rel="alternate" type="application/rss+xml" title="FORTLS" href="/feed.xml"><link rel="stylesheet" href="/assets/css/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Modern Fortran modules: visibility, interfaces, and submodules", "description": "How to structure modern Fortran modules with private-by-default visibility, only-lists, derived types, and submodules to cut recompile times.", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "mainEntityOfPage": "https://fortls.com/blog/modern-fortran-modules", "author": {"@type": "Organization", "name": "FORTLS", "url": "https://fortls.com"}, "publisher": {"@type": "Organization", "name": "FORTLS", "logo": {"@type": "ImageObject", "url": "https://fortls.com/logo.png"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://fortls.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://fortls.com/blog"}, {"@type": "ListItem", "position": 3, "name": "Modern Fortran modules: visibility, interfaces, and submodules", "item": "https://fortls.com/blog/modern-fortran-modules"}]}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://fortls.com/blog/modern-fortran-modules", "url": "https://fortls.com/blog/modern-fortran-modules", "name": "Modern Fortran modules: visibility, interfaces, and submodules \u2014 FORTLS", "description": "How to structure modern Fortran modules with private-by-default visibility, only-lists, derived types, and submodules to cut recompile times.", "isPartOf": {"@type": "WebSite", "name": "FORTLS", "url": "https://fortls.com/"}}</script><script src="/assets/js/site.js" defer></script></head>
+<body><div class="topline">FORTLS.com is available for acquisition. <a href="/acquisition">Details</a></div>
+<header><div class="wrap nav"><a class="brand" href="/" aria-label="FORTLS home"><img src="/logo-horizontal.svg" alt="FORTLS" width="150" height="38"></a><nav aria-label="Main"><a href="/blog">Blog</a><a href="/tools">Tools</a><a href="/resources">Resources</a><a href="/downloads">Downloads</a><a href="/newsletter">Newsletter</a><a href="/support">Support</a><a href="/acquisition">For sale</a></nav></div></header>
+<main class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog">Blog</a> › Modern Fortran modules: visibility, interfaces, and submodules</nav><article><h1>Modern Fortran modules: visibility, interfaces, and submodules</h1><p class="meta">Published 25 November 2026 · 7 min read · FORTLS</p>
+<p>Well-designed modules are the foundation of maintainable Fortran. They give the compiler explicit procedure interfaces to catch argument mismatches at compile time, encapsulate derived-type internals, and help tools like <strong>fortls</strong> provide accurate autocompletion and go-to-definition across large scientific codebases.</p>
+<h2>Start with implicit none and private</h2>
+<p>Every module should begin with <code>implicit none</code> and <code>private</code>, exporting only the public API explicitly. That prevents internal helper routines and constants from leaking into downstream callers:</p>
+<pre>module mesh_mod
+  use, intrinsic :: iso_fortran_env, only: dp =&gt; real64
+  implicit none
+  private
+
+  public :: mesh_t, create_mesh
+
+  type :: mesh_t
+    integer :: n_nodes = 0
+    real(dp), allocatable :: coords(:,:)
+  contains
+    procedure :: node_count
+  end type mesh_t
+
+contains
+
+  function create_mesh(n) result(m)
+    integer, intent(in) :: n
+    type(mesh_t) :: m
+    m%n_nodes = n
+    allocate(m%coords(3, n), source=0.0_dp)
+  end function create_mesh
+
+  pure integer function node_count(this)
+    class(mesh_t), intent(in) :: this
+    node_count = this%n_nodes
+  end function node_count
+end module mesh_mod</pre>
+<h2>Import selectively with only</h2>
+<p>Avoid bare <code>use some_module</code> statements. Qualifying imports with <code>only:</code> documents where every symbol comes from and prevents name collisions when dependencies add new public symbols:</p>
+<pre>use mesh_mod, only: mesh_t, create_mesh</pre>
+<p>Explicit <code>only:</code> lists also keep fortls completion menus focused on symbols that are genuinely in scope.</p>
+<h2>Separate interfaces with submodules</h2>
+<p>In classic Fortran 90/2003 codebases, editing one line inside a low-level module procedure invalidates its <code>.mod</code> file and triggers a cascade of recompilation across dependent files. Fortran 2008 <strong>submodules</strong> solve this by placing the <code>module interface</code> in the parent module and the implementation in a separate file:</p>
+<pre>! solver_mod.f90
+module solver_mod
+  use, intrinsic :: iso_fortran_env, only: dp =&gt; real64
+  implicit none
+  private
+  public :: step_state
+
+  interface
+    module subroutine step_state(x, dt)
+      real(dp), intent(inout) :: x(:)
+      real(dp), intent(in) :: dt
+    end subroutine step_state
+  end interface
+end module solver_mod
+
+! solver_impl.f90
+submodule (solver_mod) solver_impl
+contains
+  module procedure step_state
+    x = x + dt
+  end procedure step_state
+end submodule solver_impl</pre>
+<p>When you modify <code>solver_impl.f90</code> without changing the interface in <code>solver_mod.f90</code>, downstream callers do not need to recompile.</p>
+<h2>Best practices for large projects</h2>
+<ul>
+<li>Keep one primary module per file and match the filename to the module name for quick navigation.</li>
+<li>Specify <code>intent(in)</code>, <code>intent(out)</code>, or <code>intent(inout)</code> on every dummy argument.</li>
+<li>Use <code>pure</code> and <code>elemental</code> where possible so compilers can vectorize and parallelize safely.</li>
+</ul>
+<p>Need a quick syntax refresher? Download our two-page <a href="/downloads/fortran-developer-quick-reference.pdf">Modern Fortran Cheat Sheet (PDF)</a> or scaffold a module layout with <a href="/blog/creating-your-first-fpm-project">fpm</a>.</p><p class="notice">FORTLS.com is an independent community resource, not the official fortls project. Verify commands against the official documentation for your versions.</p></article></main><section class="wrap section"><aside class="fortls-support-box" data-placement="support-box" aria-label="Support FORTLS"><h2>Help keep FORTLS free</h2><p>FORTLS is independently maintained. Support helps fund tools, documentation, educational resources, and future development.</p><p class="sb-row"><a class="btn " href="/go/github-sponsors" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>GitHub Sponsors</a><a class="btn secondary" href="/go/kofi" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h9v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V4Zm9 1h1.5a1.5 1.5 0 0 1 0 3H11"/></svg>Ko-fi</a><a class="btn secondary" href="/go/paypal" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>PayPal</a><a class="btn secondary" href="/go/beehiiv" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg>Newsletter</a></p><p class="muted"><strong>Related resources:</strong> <a href="/tools">Tools</a> · <a href="/downloads">Downloads</a> · <a href="/blog">Blog</a> · <a href="/faq">FAQ</a></p></aside></section><footer><div class="wrap foot"><div><strong>FORTLS</strong><p>Independent, free resources and tools for Fortran developers.</p>
+<small>FORTLS is an independent community resource. It is not the official fortls project and is not affiliated with the fortls maintainers or the Fortran-lang organization. Product and project names belong to their owners.</small></div>
+<div class="footlinks"><a href="/about">About</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/partners">Partners</a><a href="/sponsors">Sponsors</a><a href="/status">Status</a><a href="/changelog">Changelog</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/resources#disclosure">Affiliate disclosure</a><a href="#" id="cs">Privacy choices</a><a class="star" href="https://github.com/FORTLS-HUB" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>Star us on GitHub</a></div></div></footer></body></html>

@@ -1,0 +1,5 @@
+{
+  "name": "FORTLS",
+  "description": "Free browser-based tools and curated resources for Fortran developers and the Fortran Language Server (fortls) ecosystem.",
+  "requestFramePermissions": []
+}

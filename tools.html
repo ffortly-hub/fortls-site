@@ -34,6 +34,71 @@
 <label>fortran.linter.includePaths<textarea id="v-inc" rows="2"></textarea></label><label>fortran.fortls.directories<textarea id="v-dir" rows="2" placeholder="src/**"></textarea></label>
 <div class="chk"><label><input type="checkbox" id="v-sync"> fortran.fortls.incrementalSync</label></div></div>
 <div><label>Output<textarea id="v-out" rows="14" readonly spellcheck="false"></textarea></label><button data-copy="v-out">Copy</button><button class="alt" data-dl="v-out" data-name="settings.json">Download settings.json</button></div></div></section>
-<p class="notice">Config options change between releases; see the <a href="https://github.com/fortran-lang/fortls" target="_blank" rel="noopener noreferrer">official fortls documentation</a> and <a href="https://fpm.fortran-lang.org/" target="_blank" rel="noopener noreferrer">fpm documentation</a>. Provided as-is without warranty (see <a href="/terms">Terms</a>).</p></main><section class="wrap section"><aside class="fortls-support-box" data-placement="support-box" aria-label="Support FORTLS"><h2>Help keep FORTLS free</h2><p>FORTLS is independently maintained. Support helps fund tools, documentation, educational resources, and future development.</p><p class="sb-row"><a class="btn " href="/go/github-sponsors" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>GitHub Sponsors</a><a class="btn secondary" href="/go/kofi" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h9v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V4Zm9 1h1.5a1.5 1.5 0 0 1 0 3H11"/></svg>Ko-fi</a><a class="btn secondary" href="/go/paypal" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>PayPal</a><a class="btn secondary" href="/go/beehiiv" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg>Newsletter</a></p><p class="muted"><strong>Related resources:</strong> <a href="/tools">Tools</a> · <a href="/downloads">Downloads</a> · <a href="/blog">Blog</a> · <a href="/faq">FAQ</a></p></aside></section><footer><div class="wrap foot"><div><strong>FORTLS</strong><p>Independent, free resources and tools for Fortran developers.</p>
+<p class="notice">Config options change between releases; see the <a href="https://github.com/fortran-lang/fortls" target="_blank" rel="noopener noreferrer">official fortls documentation</a> and <a href="https://fpm.fortran-lang.org/" target="_blank" rel="noopener noreferrer">fpm documentation</a>. Provided as-is without warranty (see <a href="/terms">Terms</a>).</p>
+<section id="compiler-flags" class="card" style="margin-top:2rem;">
+  <h2>Compiler Flags Builder (gfortran &amp; ifx)</h2>
+  <p>Generate debug, release, and OpenMP compiler flags for CLI builds and FPM.</p>
+  <div style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:1rem 0;">
+    <label>Compiler <select id="cf-compiler"><option value="gfortran">gfortran</option><option value="ifx">ifx (Intel)</option></select></label>
+    <label>Profile <select id="cf-profile"><option value="debug">Debug</option><option value="release">Release</option><option value="profile">Profiling</option></select></label>
+    <label>Standard <select id="cf-std"><option value="default">Default</option><option value="f2008">Fortran 2008</option><option value="f2018">Fortran 2018</option></select></label>
+  </div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <label><input type="checkbox" id="cf-warn" checked> Strict warnings</label>
+    <label><input type="checkbox" id="cf-bounds" checked> Runtime bounds &amp; FPE checks</label>
+    <label><input type="checkbox" id="cf-omp"> Enable OpenMP</label>
+  </div>
+  <button type="button" id="btn-build-flags">Generate flags</button>
+  <textarea id="cf-output" rows="4" readonly style="width:100%;margin-top:0.75rem;font-family:monospace;"></textarea>
+  <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap;">
+    <button type="button" data-phasec-copy="cf-output" data-tool-name="compiler-flags-builder">Copy</button>
+    <button type="button" data-phasec-download="cf-output" data-filename="compiler-flags.txt" data-tool-name="compiler-flags-builder">Download</button>
+    <a href="/blog/gfortran-flags-debug-and-release">Guide: gfortran Flags →</a>
+  </div>
+</section>
+
+<section id="github-actions" class="card" style="margin-top:2rem;">
+  <h2>GitHub Actions CI Generator</h2>
+  <p>Create a ready-to-use <code>.github/workflows/ci.yml</code> workflow using <code>setup-fpm</code>.</p>
+  <div style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:1rem 0;">
+    <label>Runner OS <select id="ci-os"><option value="ubuntu-latest">ubuntu-latest</option><option value="macos-latest">macos-latest</option><option value="windows-latest">windows-latest</option></select></label>
+    <label>Compiler <select id="ci-compiler"><option value="gcc">gfortran (gcc)</option><option value="intel">Intel Fortran (ifx)</option></select></label>
+    <label style="align-self:end;"><input type="checkbox" id="ci-test" checked> Run <code>fpm test</code></label>
+  </div>
+  <button type="button" id="btn-build-ci">Generate workflow</button>
+  <textarea id="ci-output" rows="12" readonly style="width:100%;margin-top:0.75rem;font-family:monospace;" spellcheck="false"></textarea>
+  <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap;">
+    <button type="button" data-phasec-copy="ci-output" data-tool-name="github-actions-generator">Copy</button>
+    <button type="button" data-phasec-download="ci-output" data-filename="ci.yml" data-tool-name="github-actions-generator">Download</button>
+    <a href="/blog/creating-your-first-fpm-project">Guide: First FPM Project →</a>
+  </div>
+</section>
+
+<section id="fortls-optimizer" class="card" style="margin-top:2rem;">
+  <h2>fortls Config Optimizer</h2>
+  <p>Paste an existing <code>.fortls</code> JSON file to remove deprecated or conflicting keys, ensure <code>source_dirs</code> is populated, and add standard build exclusions.</p>
+  <label>Input <code>.fortls</code> JSON<textarea id="opt-input" rows="8" spellcheck="false" placeholder='{ "source_dirs": ["src"], "nthreads": 4, "excl_paths": ["out"] }'></textarea></label>
+  <button type="button" id="btn-opt-fortls">Optimize .fortls</button>
+  <textarea id="opt-output" rows="10" readonly style="width:100%;margin-top:0.75rem;font-family:monospace;" spellcheck="false"></textarea>
+  <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap;">
+    <button type="button" data-phasec-copy="opt-output" data-tool-name="fortls-config-optimizer">Copy</button>
+    <button type="button" data-phasec-download="opt-output" data-filename=".fortls" data-tool-name="fortls-config-optimizer">Download</button>
+    <a href="/blog/fortls-configuration-reference">Guide: fortls Configuration Reference →</a>
+  </div>
+</section>
+
+<section id="fpm-validator" class="card" style="margin-top:2rem;">
+  <h2>fpm.toml Validator</h2>
+  <p>Paste an <code>fpm.toml</code> manifest to check required top-level <code>name</code>, SemVer <code>version</code>, and SPDX <code>license</code> fields.</p>
+  <label>Input <code>fpm.toml</code><textarea id="fpm-input" rows="9" spellcheck="false" placeholder='name = "my_project"
+version = "0.1.0"
+license = "MIT"'></textarea></label>
+  <button type="button" id="btn-val-fpm">Validate fpm.toml</button>
+  <output id="fpm-output" style="white-space:pre-wrap"></output>
+  <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap;">
+    <a href="/blog/creating-your-first-fpm-project">Guide: Creating Your First FPM Project →</a>
+  </div>
+</section>
+</main><section class="wrap section"><aside class="fortls-support-box" data-placement="support-box" aria-label="Support FORTLS"><h2>Help keep FORTLS free</h2><p>FORTLS is independently maintained. Support helps fund tools, documentation, educational resources, and future development.</p><p class="sb-row"><a class="btn " href="/go/github-sponsors" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>GitHub Sponsors</a><a class="btn secondary" href="/go/kofi" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h9v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V4Zm9 1h1.5a1.5 1.5 0 0 1 0 3H11"/></svg>Ko-fi</a><a class="btn secondary" href="/go/paypal" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>PayPal</a><a class="btn secondary" href="/go/beehiiv" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg>Newsletter</a></p><p class="muted"><strong>Related resources:</strong> <a href="/tools">Tools</a> · <a href="/downloads">Downloads</a> · <a href="/blog">Blog</a> · <a href="/faq">FAQ</a></p></aside></section><footer><div class="wrap foot"><div><strong>FORTLS</strong><p>Independent, free resources and tools for Fortran developers.</p>
 <small>FORTLS is an independent community resource. It is not the official fortls project and is not affiliated with the fortls maintainers or the Fortran-lang organization. Product and project names belong to their owners.</small></div>
 <div class="footlinks"><a href="/about">About</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/partners">Partners</a><a href="/sponsors">Sponsors</a><a href="/status">Status</a><a href="/changelog">Changelog</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/resources#disclosure">Affiliate disclosure</a><a href="#" id="cs">Privacy choices</a><a class="star" href="https://github.com/FORTLS-HUB" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>Star us on GitHub</a></div></div></footer></body></html>

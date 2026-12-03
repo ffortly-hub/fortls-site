@@ -20,4 +20,12 @@
   <url><loc>https://fortls.com/changelog</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://fortls.com/faq</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://fortls.com/newsletter/archive</loc><lastmod>2026-11-22</lastmod></url>
+  <url><loc>https://fortls.com/blog/installing-fortls-in-neovim</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/creating-your-first-fpm-project</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/modern-fortran-modules</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/fortls-configuration-reference</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/vs-code-settings-explained</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/intel-fortran-vs-gfortran</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/gfortran-flags-debug-and-release</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://fortls.com/blog/running-fortran-code-on-hpc-clusters</loc><lastmod>2026-11-25</lastmod></url>
 </urlset>

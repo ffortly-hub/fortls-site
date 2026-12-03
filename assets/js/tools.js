@@ -20,3 +20,142 @@ document.addEventListener("click",e=>{const t=e.target;if(t.dataset.copy){const 
 if(t.dataset.dl){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$(t.dataset.dl).value],{type:"text/plain"}));a.download=t.dataset.name;a.click();URL.revokeObjectURL(a.href)}
 if(t.id==="l-go")lint();if(t.id==="l-fmt"){const j=lint();if(j)$("l-in").value=JSON.stringify(j,null,2)+"\n"}});
 gen();fpm();vsc()})();
+
+/* === FORTLS Phase C Tools === */
+(function () {
+  function trackEvent(name, params) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({ event: name, page_path: location.pathname }, params || {}));
+    if (typeof window.clarity === "function") {
+      window.clarity("event", name);
+    }
+  }
+
+  function bindToolUI() {
+    const flagBtn = document.getElementById("btn-build-flags");
+    if (flagBtn) {
+      flagBtn.addEventListener("click", () => {
+        const compiler = document.getElementById("cf-compiler").value;
+        const profile = document.getElementById("cf-profile").value;
+        const std = document.getElementById("cf-std").value;
+        const omp = document.getElementById("cf-omp").checked;
+        const warn = document.getElementById("cf-warn").checked;
+        const bounds = document.getElementById("cf-bounds").checked;
+        const flags = [];
+
+        if (compiler === "gfortran") {
+          if (std !== "default") flags.push("-std=" + std);
+          if (profile === "debug") flags.push("-O0", "-g", "-fbacktrace");
+          if (profile === "release") flags.push("-O3", "-march=native", "-flto");
+          if (profile === "profile") flags.push("-O2", "-g", "-pg");
+          if (warn) flags.push("-Wall", "-Wextra", "-Wpedantic", "-fimplicit-none");
+          if (bounds) flags.push("-fcheck=all", "-ffpe-trap=invalid,zero,overflow");
+          if (omp) flags.push("-fopenmp");
+        } else {
+          if (std !== "default") flags.push("-stand:" + std);
+          if (profile === "debug") flags.push("-O0", "-g", "-traceback");
+          if (profile === "release") flags.push("-O3", "-xHost", "-ipo");
+          if (profile === "profile") flags.push("-O2", "-g", "-profile-functions");
+          if (warn) flags.push("-warn", "all", "-implicitnone");
+          if (bounds) flags.push("-check", "all", "-fpe0");
+          if (omp) flags.push("-qopenmp");
+        }
+
+        const out = document.getElementById("cf-output");
+        out.value = `${compiler} ${flags.join(" ")} main.f90 -o app\n\n# FPM command:\nfpm build --compiler ${compiler} --flag "${flags.join(" ")}"`;
+      });
+    }
+
+    const ciBtn = document.getElementById("btn-build-ci");
+    if (ciBtn) {
+      ciBtn.addEventListener("click", () => {
+        const os = document.getElementById("ci-os").value;
+        const compiler = document.getElementById("ci-compiler").value;
+        const runTest = document.getElementById("ci-test").checked;
+        const yaml = [
+          "name: Fortran CI",
+          "on: [push, pull_request]",
+          "jobs:",
+          "  build:",
+          `    runs-on: ${os}`,
+          "    steps:",
+          "      - uses: actions/checkout@v4",
+          "      - uses: fortran-lang/setup-fpm@v4",
+          "        with:",
+          `          compiler: ${compiler}`,
+          `      - run: fpm build --compiler ${compiler}`,
+          runTest ? `      - run: fpm test --compiler ${compiler}` : ""
+        ].filter(Boolean).join("\n");
+        document.getElementById("ci-output").value = yaml;
+      });
+    }
+
+    const optBtn = document.getElementById("btn-opt-fortls");
+    if (optBtn) {
+      optBtn.addEventListener("click", () => {
+        const raw = document.getElementById("opt-input").value;
+        const out = document.getElementById("opt-output");
+        try {
+          const obj = JSON.parse(raw);
+          ["nthreads", "symbol_skip_mem", "use_signature_help"].forEach(k => delete obj[k]);
+          const defaults = [".git", "build", "_build", ".fpm"];
+          obj.excl_paths = Array.from(new Set([...(Array.isArray(obj.excl_paths) ? obj.excl_paths : []), ...defaults]));
+          if (!Array.isArray(obj.source_dirs) || !obj.source_dirs.length) obj.source_dirs = ["src"];
+          out.value = JSON.stringify(obj, null, 2);
+        } catch (err) {
+          out.value = "Invalid JSON: " + err.message;
+        }
+      });
+    }
+
+    const fpmBtn = document.getElementById("btn-val-fpm");
+    if (fpmBtn) {
+      fpmBtn.addEventListener("click", () => {
+        const txt = document.getElementById("fpm-input").value;
+        const issues = [];
+        if (!/^\s*name\s*=\s*["'][a-zA-Z0-9_-]+["']/m.test(txt)) {
+          issues.push("Error: Missing or invalid top-level `name = \"package_name\"`");
+        }
+        if (!/^\s*version\s*=\s*["']\d+\.\d+\.\d+["']/m.test(txt)) {
+          issues.push("Warning: Missing SemVer `version = \"0.1.0\"`");
+        }
+        if (!/^\s*license\s*=\s*["'][^"']+["']/m.test(txt)) {
+          issues.push("Warning: Missing SPDX `license = \"MIT\"`");
+        }
+        document.getElementById("fpm-output").textContent = issues.length
+          ? issues.join(" | ")
+          : "Valid fpm.toml manifest structure.";
+      });
+    }
+
+    document.querySelectorAll("[data-phasec-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-phasec-copy"));
+        if (!target) return;
+        navigator.clipboard.writeText(target.value || target.textContent);
+        trackEvent("tool_copy", { tool_name: btn.getAttribute("data-tool-name") });
+      });
+    });
+
+    document.querySelectorAll("[data-phasec-download]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-phasec-download"));
+        const filename = btn.getAttribute("data-filename") || "output.txt";
+        if (!target) return;
+        const blob = new Blob([target.value || target.textContent], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        trackEvent("tool_download", { tool_name: btn.getAttribute("data-tool-name"), output_filename: filename });
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindToolUI);
+  } else {
+    bindToolUI();
+  }
+})();
+

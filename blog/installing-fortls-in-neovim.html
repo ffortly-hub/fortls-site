@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installing fortls in Neovim: LSP setup with nvim-lspconfig — FORTLS</title><meta name="description" content="How to install fortls, configure nvim-lspconfig or Mason in Neovim, set up keybindings, and troubleshoot root directory detection."><meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://fortls.com/blog/installing-fortls-in-neovim">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website"><meta property="og:site_name" content="FORTLS"><meta property="og:title" content="Installing fortls in Neovim: LSP setup with nvim-lspconfig — FORTLS"><meta property="og:description" content="How to install fortls, configure nvim-lspconfig or Mason in Neovim, set up keybindings, and troubleshoot root directory detection."><meta property="og:url" content="https://fortls.com/blog/installing-fortls-in-neovim"><meta property="og:image" content="https://fortls.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Installing fortls in Neovim: LSP setup with nvim-lspconfig — FORTLS"><meta name="twitter:description" content="How to install fortls, configure nvim-lspconfig or Mason in Neovim, set up keybindings, and troubleshoot root directory detection."><meta name="twitter:image" content="https://fortls.com/og-image.png">
+<link rel="alternate" type="application/rss+xml" title="FORTLS" href="/feed.xml"><link rel="stylesheet" href="/assets/css/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Installing fortls in Neovim: LSP setup with nvim-lspconfig", "description": "How to install fortls, configure nvim-lspconfig or Mason in Neovim, set up keybindings, and troubleshoot root directory detection.", "datePublished": "2026-11-25", "dateModified": "2026-11-25", "mainEntityOfPage": "https://fortls.com/blog/installing-fortls-in-neovim", "author": {"@type": "Organization", "name": "FORTLS", "url": "https://fortls.com"}, "publisher": {"@type": "Organization", "name": "FORTLS", "logo": {"@type": "ImageObject", "url": "https://fortls.com/logo.png"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://fortls.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://fortls.com/blog"}, {"@type": "ListItem", "position": 3, "name": "Installing fortls in Neovim: LSP setup with nvim-lspconfig", "item": "https://fortls.com/blog/installing-fortls-in-neovim"}]}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://fortls.com/blog/installing-fortls-in-neovim", "url": "https://fortls.com/blog/installing-fortls-in-neovim", "name": "Installing fortls in Neovim: LSP setup with nvim-lspconfig \u2014 FORTLS", "description": "How to install fortls, configure nvim-lspconfig or Mason in Neovim, set up keybindings, and troubleshoot root directory detection.", "isPartOf": {"@type": "WebSite", "name": "FORTLS", "url": "https://fortls.com/"}}</script><script src="/assets/js/site.js" defer></script></head>
+<body><div class="topline">FORTLS.com is available for acquisition. <a href="/acquisition">Details</a></div>
+<header><div class="wrap nav"><a class="brand" href="/" aria-label="FORTLS home"><img src="/logo-horizontal.svg" alt="FORTLS" width="150" height="38"></a><nav aria-label="Main"><a href="/blog">Blog</a><a href="/tools">Tools</a><a href="/resources">Resources</a><a href="/downloads">Downloads</a><a href="/newsletter">Newsletter</a><a href="/support">Support</a><a href="/acquisition">For sale</a></nav></div></header>
+<main class="wrap page"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog">Blog</a> › Installing fortls in Neovim: LSP setup with nvim-lspconfig</nav><article><h1>Installing fortls in Neovim: LSP setup with nvim-lspconfig</h1><p class="meta">Published 25 November 2026 · 7 min read · FORTLS</p>
+<p>Neovim includes a built-in Language Server Protocol (LSP) client, which makes it a fast, lightweight environment for writing Fortran on local workstations and remote SSH sessions. By pairing Neovim with <strong>fortls</strong> and <code>nvim-lspconfig</code>, you get hover signatures, autocompletion, workspace symbols, and cross-file navigation without leaving the terminal.</p>
+<h2>Prerequisites</h2>
+<ul>
+<li>Neovim 0.10 or newer (check with <code>nvim --version</code>).</li>
+<li>Python 3.8+ with <code>pip</code> or <code>pipx</code>.</li>
+<li><code>nvim-lspconfig</code> installed through your plugin manager (such as <code>lazy.nvim</code>).</li>
+</ul>
+<h2>Step 1: Install fortls</h2>
+<p>Install <code>fortls</code> globally in an isolated environment with <code>pipx</code>, or in your Python user environment with <code>pip</code>:</p>
+<pre>pipx install fortls
+# or
+python3 -m pip install --user fortls</pre>
+<p>Verify that the executable is on your <code>PATH</code>:</p>
+<pre>which fortls
+fortls --version</pre>
+<p>If you use <code>mason.nvim</code>, you can also install <code>fortls</code> interactively via <code>:MasonInstall fortls</code>, which places the binary inside Neovim’s managed data directory.</p>
+<h2>Step 2: Configure nvim-lspconfig</h2>
+<p>In your <code>init.lua</code> (or a dedicated LSP module), enable the <code>fortls</code> server configuration. On Neovim 0.11+ with the modern <code>vim.lsp.config</code> API:</p>
+<pre>vim.lsp.config("fortls", {
+  cmd = {
+    "fortls",
+    "--notify_init",
+    "--hover_signature",
+    "--hover_language=fortran",
+    "--use_signature_help",
+  },
+  filetypes = { "fortran" },
+  root_markers = { ".fortls", "fpm.toml", ".git" },
+})
+
+vim.lsp.enable("fortls")</pre>
+<p>If you are on Neovim 0.10 using the classic <code>require("lspconfig")</code> setup function:</p>
+<pre>local lspconfig = require("lspconfig")
+
+lspconfig.fortls.setup({
+  cmd = {
+    "fortls",
+    "--notify_init",
+    "--hover_signature",
+    "--hover_language=fortran",
+    "--use_signature_help",
+  },
+  root_dir = lspconfig.util.root_pattern(".fortls", "fpm.toml", ".git"),
+})</pre>
+<h2>Step 3: Add a project .fortls file</h2>
+<p>Passing CLI flags works for global defaults, while a <code>.fortls</code> JSON file in your project root controls per-repository indexing. Exclude build artifacts so fortls stays fast on large trees:</p>
+<pre>{
+  "source_dirs": ["src/**"],
+  "excl_paths": ["build", "_build", ".git"],
+  "lowercase_intrinsics": true,
+  "variable_hover": true,
+  "hover_signature": true
+}</pre>
+<p>You can generate or optimize this file in your browser using our <a href="/tools#fortls">.fortls generator</a> and <a href="/tools#fortls-optimizer">fortls Config Optimizer</a>.</p>
+<h2>Step 4: Essential LSP keymaps</h2>
+<p>Attach navigation and hover bindings inside an <code>LspAttach</code> autocommand so they only activate when a language server connects to a Fortran buffer:</p>
+<pre>vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    local opts = { buffer = ev.buf }
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+    vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+    vim.keymap.set("n", "&lt;leader&gt;ds", vim.lsp.buf.document_symbol, opts)
+  end,
+})</pre>
+<h2>Troubleshooting common Neovim issues</h2>
+<ul>
+<li><strong>Filetype detected as fixed-form or plain text:</strong> Modern <code>.f90</code> and <code>.f95</code> files map to <code>fortran</code> automatically. For legacy <code>.for</code> or <code>.f</code> files, verify <code>:set filetype?</code> prints <code>fortran</code>.</li>
+<li><strong><code>:LspInfo</code> shows no root directory:</strong> fortls expects a workspace root. Add an empty <code>.fortls</code> or ensure <code>fpm.toml</code> or <code>.git</code> sits at the project root.</li>
+<li><strong>Slow startup on HPC home directories:</strong> Never launch Neovim with a root marker matching <code>$HOME</code> when opening a single scratch file; restrict <code>source_dirs</code> inside <code>.fortls</code>.</li>
+</ul>
+<h2>Next steps</h2>
+<p>Pair your Neovim setup with a structured project manifest by reading <a href="/blog/creating-your-first-fpm-project">Creating your first FPM project</a>, or explore every option in the <a href="/blog/fortls-configuration-reference">fortls configuration reference</a>.</p><p class="notice">FORTLS.com is an independent community resource, not the official fortls project. Verify commands against the official documentation for your versions.</p></article></main><section class="wrap section"><aside class="fortls-support-box" data-placement="support-box" aria-label="Support FORTLS"><h2>Help keep FORTLS free</h2><p>FORTLS is independently maintained. Support helps fund tools, documentation, educational resources, and future development.</p><p class="sb-row"><a class="btn " href="/go/github-sponsors" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"/></svg>GitHub Sponsors</a><a class="btn secondary" href="/go/kofi" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h9v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V4Zm9 1h1.5a1.5 1.5 0 0 1 0 3H11"/></svg>Ko-fi</a><a class="btn secondary" href="/go/paypal" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>PayPal</a><a class="btn secondary" href="/go/beehiiv" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg>Newsletter</a></p><p class="muted"><strong>Related resources:</strong> <a href="/tools">Tools</a> · <a href="/downloads">Downloads</a> · <a href="/blog">Blog</a> · <a href="/faq">FAQ</a></p></aside></section><footer><div class="wrap foot"><div><strong>FORTLS</strong><p>Independent, free resources and tools for Fortran developers.</p>
+<small>FORTLS is an independent community resource. It is not the official fortls project and is not affiliated with the fortls maintainers or the Fortran-lang organization. Product and project names belong to their owners.</small></div>
+<div class="footlinks"><a href="/about">About</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/partners">Partners</a><a href="/sponsors">Sponsors</a><a href="/status">Status</a><a href="/changelog">Changelog</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/resources#disclosure">Affiliate disclosure</a><a href="#" id="cs">Privacy choices</a><a class="star" href="https://github.com/FORTLS-HUB" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>Star us on GitHub</a></div></div></footer></body></html>
