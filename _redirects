@@ -1,3 +1,24 @@
+# Canonical HTTPS, non-www, and trailing-slash 301 redirects
+http://fortls.com/* https://fortls.com/:splat 301
+http://www.fortls.com/* https://fortls.com/:splat 301
+https://www.fortls.com/* https://fortls.com/:splat 301
+/blog/ /blog 301
+/downloads/ /downloads 301
+/newsletter/ /newsletter 301
+/tools/ /tools 301
+/resources/ /resources 301
+/sponsors/ /sponsors 301
+/status/ /status 301
+/changelog/ /changelog 301
+/about/ /about 301
+/faq/ /faq 301
+/contact/ /contact 301
+/partners/ /partners 301
+/support/ /support 301
+/privacy/ /privacy 301
+/terms/ /terms 301
+/acquisition/ /acquisition 301
+
 # Affiliate links: replace the target with your referral URL once approved. 302 = temporary, so changes take effect.
 /go/cloudways https://www.cloudways.com/en/?id=2226421 302
 /go/vultr https://www.vultr.com/?ref=9934870 302

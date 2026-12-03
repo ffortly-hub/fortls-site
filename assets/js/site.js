@@ -1,4 +1,7 @@
-(()=>{const GTM="GTM-P54LMMLJ",GA4="G-1X1ZLKFJ9S",CL="zbdjwrsl12",K="fortls-consent",DIRECT=false;
+(()=>{const CANON_ORIGIN="https://fortls.com";
+const syncCanonical=()=>{const raw=location.pathname.replace(/\/index\.html$/i,"").replace(/\.html$/i,"").replace(/\/+$/,"");const clean=raw===""||raw==="/index"?"/":raw;const url=CANON_ORIGIN+clean;let c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement("link");c.rel="canonical";document.head.appendChild(c)}if(c.getAttribute("href")!==url)c.setAttribute("href",url);let o=document.querySelector('meta[property="og:url"]');if(!o){o=document.createElement("meta");o.setAttribute("property","og:url");document.head.appendChild(o)}if(o.getAttribute("content")!==url)o.setAttribute("content",url)};
+syncCanonical();
+const GTM="GTM-P54LMMLJ",GA4="G-1X1ZLKFJ9S",CL="zbdjwrsl12",K="fortls-consent",DIRECT=false;
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
 const rd=()=>{try{const j=JSON.parse(localStorage.getItem(K));if(j&&Date.now()-j.t<31536e6)return j.v}catch(e){}return null};
