@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import re
 
 ROOT = Path(__file__).resolve().parent
-SITE = ROOT / "site"
+SITE = ROOT / "ROOT"
 BLOG_DIR = SITE / "blog"
 TOOLS_SRC = ROOT / "fortls-tools" / "src" / "tools.js"
 TOOLS_SITE = SITE / "assets" / "js" / "tools.js"
